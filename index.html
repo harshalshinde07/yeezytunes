@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YeezyTunes</title>
+    <script src="https://sdk.scdn.co/spotify-player.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #1DB954;
+            --secondary-color: #191414;
+            --accent-color: #4A4347;
+            --text-primary: #FFFFFF;
+            --text-secondary: #B3B3B3;
+            --dark-bg: #121212;
+            --light-bg: #282828;
+            --card-bg: rgba(40, 40, 40, 0.8);
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--dark-bg);
+            color: var(--text-primary);
+            height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 480px;
+            margin: 0 auto;
+            padding: 10px;
+            position: relative;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            position: relative;
+        }
+
+        .logo {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .nav-icons {
+            display: flex;
+            gap: 15px;
+        }
+
+        .nav-icon {
+            width: 24px;
+            height: 24px;
+            fill: var(--text-primary);
+            cursor: pointer;
+        }
+
+        .tab-container {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px 0;
+        }
+
+        .tab {
+            cursor: pointer;
+            padding: 10px 0;
+            font-weight: 500;
+            position: relative;
+        }
+
+        .tab.active {
+            color: var(--primary-color);
+        }
+
+        .tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 30px;
+            height: 3px;
+            background-color: var(--primary-color);
+            border-radius: 3px;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .now-playing {
+            background: linear-gradient(145deg, #1a1a1a, #252525);
+            border-radius: 15px;
+            padding: 15px;
+            margin-bottom: 20px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            box-shadow: var(--shadow);
+        }
+
+        .song-info {
+            margin-left: 15px;
+            flex-grow: 1;
+            overflow: hidden;
+        }
+
+        .album-art {
+            width: 70px;
+            height: 70px;
+            border-radius: 8px;
+            object-fit: cover;
+            box-shadow: var(--shadow);
+        }
+
+        .song-title {
+            font-size: 16px;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-bottom: 5px;
+        }
+
+        .artist-name {
+            font-size: 14px;
+            color: var(--text-secondary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .playback-controls {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            align-items: center;
+            margin: 20px 0;
+        }
+
+        .control-button {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .play-button {
+            width: 60px;
+            height: 60px;
+            background-color: var(--primary-color);
+            box-shadow: var(--shadow);
+        }
+
+        .icon {
+            width: 24px;
+            height: 24px;
+            fill: var(--text-primary);
+        }
+
+        .play-button .icon {
+            width: 28px;
+            height: 28px;
+        }
+
+        .progress-container {
+            margin: 20px 0;
+            position: relative;
+            height: 4px;
+            background-color: var(--light-bg);
+            border-radius: 2px;
+            cursor: pointer;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 30%;
+            background-color: var(--primary-color);
+            border-radius: 2px;
+            position: relative;
+        }
+
+        .progress-bar::after {
+            content: '';
+            position: absolute;
+            right: -6px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 12px;
+            height: 12px;
+            background-color: var(--primary-color);
+            border-radius: 50%;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .progress-container:hover .progress-bar::after {
+            opacity: 1;
+        }
+
+        .time-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 5px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin: 20px 0 15px;
+        }
+
+        .friends-playing {
+            display: flex;
+            gap: 15px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+        }
+
+        .friend-card {
+            min-width: 120px;
+            background-color: var(--light-bg);
+            border-radius: 10px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .friend-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .friend-name {
+            font-size: 14px;
+            font-weight: 500;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 100%;
+            text-align: center;
+        }
+
+        .friend-song {
+            font-size: 12px;
+            color: var(--text-secondary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 100%;
+            text-align: center;
+        }
+
+        .community-post {
+            background-color: var(--light-bg);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: var(--shadow);
+        }
+
+        .post-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .post-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            margin-right: 10px;
+            object-fit: cover;
+        }
+
+        .post-user {
+            font-weight: 500;
+        }
+
+        .post-time {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .post-content {
+            margin-bottom: 10px;
+            line-height: 1.4;
+        }
+
+        .post-song {
+            display: flex;
+            align-items: center;
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            padding: 10px;
+            margin-top: 10px;
+        }
+
+        .post-song-art {
+            width: 50px;
+            height: 50px;
+            border-radius: 5px;
+            margin-right: 10px;
+            object-fit: cover;
+        }
+
+        .post-song-info {
+            flex-grow: 1;
+        }
+
+        .post-song-title {
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .post-song-artist {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .post-actions {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+        }
+
+        .post-action {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .post-action svg {
+            width: 16px;
+            height: 16px;
+            fill: var(--text-secondary);
+        }
+
+        footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: var(--secondary-color);
+            padding: 15px;
+            display: flex;
+            justify-content: space-around;
+            z-index: 100;
+        }
+
+        .footer-tab {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: var(--text-secondary);
+            font-size: 10px;
+            gap: 5px;
+            cursor: pointer;
+        }
+
+        .footer-tab.active {
+            color: var(--primary-color);
+        }
+
+        .footer-tab svg {
+            width: 20px;
+            height: 20px;
+            fill: currentColor;
+        }
+
+        @media (min-width: 481px) {
+            .container {
+                border-left: 1px solid var(--light-bg);
+                border-right: 1px solid var(--light-bg);
+            }
+            
+            body {
+                background-color: var(--secondary-color);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">YeezyTunes</div>
+            <div class="nav-icons">
+                <svg class="nav-icon" viewBox="0 0 24 24">
+                    <path d="M15.5 12c0 1.933-1.567 3.5-3.5 3.5s-3.5-1.567-3.5-3.5 1.567-3.5 3.5-3.5 3.5 1.567 3.5 3.5z"/>
+                    <path d="M12 3.5c-1.933 0-3.5 1.567-3.5 3.5s1.567 3.5 3.5 3.5 3.5-1.567 3.5-3.5-1.567-3.5-3.5-3.5zm0 14c-1.933 0-3.5 1.567-3.5 3.5s1.567 3.5 3.5 3.5 3.5-1.567 3.5-3.5-1.567-3.5-3.5-3.5z"/>
+                </svg>
+                <svg class="nav-icon" viewBox="0 0 24 24">
+                    <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V5h14v14z"/>
+                    <path d="M17.99 9l-1.41-1.42-6.59 6.59-2.58-2.57-1.42 1.41 4 3.99z"/>
+                </svg>
+            </div>
+        </header>
+
+        <div class="tab-container">
+            <div class="tab active" data-tab="home">Home</div>
+            <div class="tab" data-tab="community">Community</div>
+            <div class="tab" data-tab="friends">Friends</div>
+        </div>
+
+        <div class="tab-content active" id="home">
+            <div class="now-playing">
+                <img id="current-album-art" src="https://placehold.co/150x150" alt="Album artwork for currently playing song" class="album-art">
+                <div class="song-info">
+                    <div id="current-song" class="song-title">Song Title</div>
+                    <div id="current-artist" class="artist-name">Artist Name</div>
+                </div>
+            </div>
+
+            <div class="progress-container">
+                <div class="progress-bar"></div>
+            </div>
+            <div class="time-info">
+                <span id="current-time">0:00</span>
+                <span id="duration">3:45</span>
+            </div>
+
+            <div class="playback-controls">
+                <div class="control-button">
+                    <svg class="icon" viewBox="0 0 24 24">
+                        <path d="M16 5v14l-11-7z"/>
+                    </svg>
+                </div>
+                <div class="control-button">
+                    <svg class="icon" viewBox="0 0 24 24">
+                        <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+                    </svg>
+                </div>
+                <div class="play-button">
+                    <svg class="icon" viewBox="0 0 24 24">
+                        <path d="M8 5v14l11-7z"/>
+                    </svg>
+                </div>
+                <div class="control-button">
+                    <svg class="icon" viewBox="0 0 24 24">
+                        <path d="M4 19h4V5H4v14zm11-14v14h4V5h-4z"/>
+                    </svg>
+                </div>
+                <div class="control-button">
+                    <svg class="icon" viewBox="0 0 24 24">
+                        <path d="M7 7l10-.001L17 17z"/>
+                    </svg>
+                </div>
+            </div>
+
+            <h3 class="section-title">Recently Played</h3>
+            <div class="friends-playing">
+                <div class="friend-card">
+                    <img src="https://placehold.co/150x150" alt="Album cover for recently played song" class="friend-avatar">
+                    <div class="friend-name">Blinding Lights</div>
+                    <div class="friend-song">The Weeknd</div>
+                </div>
+                <div class="friend-card">
+                    <img src="https://placehold.co/150x150" alt="Album cover for recently played song" class="friend-avatar">
+                    <div class="friend-name">Levitating</div>
+                    <div class="friend-song">Dua Lipa</div>
+                </div>
+                <div class="friend-card">
+                    <img src="https://placehold.co/150x150" alt="Album cover for recently played song" class="friend-avatar">
+                    <div class="friend-name">Save Your Tears</div>
+                    <div class="friend-song">The Weeknd</div>
+                </div>
+                <div class="friend-card">
+                    <img src="https://placehold.co/150x150" alt="Album cover for recently played song" class="friend-avatar">
+                    <div class="friend-name">Stay</div>
+                    <div class="friend-song">The Kid LAROI, Justin Bieber</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-content" id="community">
+            <h3 class="section-title">Community Activity</h3>
+            
+            <div class="community-post">
+                <div class="post-header">
+                    <img src="https://placehold.co/150x150" alt="User profile picture" class="post-avatar">
+                    <div>
+                        <div class="post-user">Alex Turner</div>
+                        <div class="post-time">2 hours ago</div>
+                    </div>
+                </div>
+                <div class="post-content">
+                    Just discovered this amazing track! Can't stop listening to it.
+                </div>
+                <div class="post-song">
+                    <img src="https://placehold.co/150x150" alt="Album artwork for shared song" class="post-song-art">
+                    <div class="post-song-info">
+                        <div class="post-song-title">Do I Wanna Know?</div>
+                        <div class="post-song-artist">Arctic Monkeys</div>
+                    </div>
+                </div>
+                <div class="post-actions">
+                    <div class="post-action">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                        </svg>
+                        <span>42</span>
+                    </div>
+                    <div class="post-action">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        <span>13</span>
+                    </div>
+                    <div class="post-action">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M21 15c0 1.1-.9 2-2 2h-2v-2h2v2zM7 7H5v2h2V7zm14 0h-2v2h2V7zm-6-2h-2V3h-2v2H9v2h2v14h2V7h2V5z"/>
+                        </svg>
+                        <span>Share</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="community-post">
+                <div class="post-header">
+                    <img src="https://placehold.co/150x150" alt="User profile picture" class="post-avatar">
+                    <div>
+                        <div class="post-user">Taylor Swift</div>
+                        <div class="post-time">5 hours ago</div>
+                    </div>
+                </div>
+                <div class="post-content">
+                    This song perfectly captures my mood today. Nothing like good music to cure a bad day!
+                </div>
+                <div class="post-song">
+                    <img src="https://placehold.co/150x150" alt="Album artwork for shared song" class="post-song-art">
+                    <div class="post-song-info">
+                        <div class="post-song-title">Cruel Summer</div>
+                        <div class="post-song-artist">Taylor Swift</div>
+                    </div>
+                </div>
+                <div class="post-actions">
+                    <div class="post-action">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                        </svg>
+                        <span>312</span>
+                    </div>
+                    <div class="post-action">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        <span>87</span>
+                    </div>
+                    <div class="post-action">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M21 15c0 1.1-.9 2-2 2h-2v-2h2v2zM7 7H5v2h2V7zm14 0h-2v2h2V7zm-6-2h-2V3h-2v2H9v2h2v14h2V7h2V5z"/>
+                        </svg>
+                        <span>Share</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-content" id="friends">
+            <h3 class="section-title">Friends Listening Now</h3>
+            
+            <div class="friends-playing">
+                <div class="friend-card">
+                    <img src="https://placehold.co/150x150" alt="Friend's profile picture" class="friend-avatar">
+                    <div class="friend-name">John Doe</div>
+                    <div class="friend-song">Blinding Lights - The Weeknd</div>
+                </div>
+                <div class="friend-card">
+                    <img src="https://placehold.co/150x150" alt="Friend's profile picture" class="friend-avatar">
+                    <div class="friend-name">Jane Smith</div>
+                    <div class="friend-song">Levitating - Dua Lipa</div>
+                </div>
+                <div class="friend-card">
+                    <img src="https://placehold.co/150x150" alt="Friend's profile picture" class="friend-avatar">
+                    <div class="friend-name">Mike Johnson</div>
+                    <div class="friend-song">Save Your Tears - The Weeknd</div>
+                </div>
+                <div class="friend-card">
+                    <img src="https://placehold.co/150x150" alt="Friend's profile picture" class="friend-avatar">
+                    <div class="friend-name">Sarah Williams</div>
+                    <div class="friend-song">Stay - The Kid LAROI, Justin Bieber</div>
+                </div>
+                <div class="friend-card">
+                    <img src="https://placehold.co/150x150" alt="Friend's profile picture" class="friend-avatar">
+                    <div class="friend-name">David Brown</div>
+                    <div class="friend-song">good 4 u - Olivia Rodrigo</div>
+                </div>
+            </div>
+            
+            <h3 class="section-title">Recently Active</h3>
+            
+            <div class="friends-playing">
+                <div class="friend-card">
+                    <img src="https://placehold.co/150x150" alt="Friend's profile picture" class="friend-avatar">
+                    <div class="friend-name">Emma Watson</div>
+                    <div class="friend-song">Last online: 30 mins ago</div>
+                </div>
+                <div class="friend-card">
+                    <img src="https://placehold.co/150x150" alt="Friend's profile picture" class="friend-avatar">
+                    <div class="friend-name">Chris Evans</div>
+                    <div class="friend-song">Last online: 1 hour ago</div>
+                </div>
+                <div class="friend-card">
+                    <img src="https://placehold.co/150x150" alt="Friend's profile picture" class="friend-avatar">
+                    <div class="friend-name">Jennifer Lopez</div>
+                    <div class="friend-song">Last online: 2 hours ago</div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <div class="footer-tab active">
+                <svg viewBox="0 0 24 24">
+                    <path d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 15l-5-5h10l-5 5z"/>
+                </svg>
+                <span>Home</span>
+            </div>
+            <div class="footer-tab">
+                <svg viewBox="0 0 24 24">
+                    <path d="M16 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/>
+                    <circle cx="8.5" cy="7" r="4"/>
+                    <path d="M17 11h6m-3-3v6"/>
+                </svg>
+                <span>Community</span>
+            </div>
+            <div class="footer-tab">
+                <svg viewBox="0 0 24 24">
+                    <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/>
+                    <circle cx="9" cy="7" r="4"/>
+                    <path d="M23 21v-2a4 4 0 00-3-3.87"/>
+                    <path d="M16 3.13a4 4 0 010 7.75"/>
+                </svg>
+                <span>Friends</span>
+            </div>
+            <div class="footer-tab">
+                <svg viewBox="0 0 24 24">
+                    <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/>
+                    <line x1="4" y1="22" x2="4" y2="15"/>
+                </svg>
+                <span>Search</span>
+            </div>
+            <div class="footer-tab">
+                <svg viewBox="0 0 24 24">
+                    <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/>
+                    <circle cx="12" cy="7" r="4"/>
+                </svg>
+                <span>Profile</span>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // Tab switching functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const tabs = document.querySelectorAll('.tab');
+            const footerTabs = document.querySelectorAll('.footer-tab');
+            
+            function switchTab(e) {
+                // Remove active classes from all tabs and content
+                document.querySelectorAll('.tab.active').forEach(tab => tab.classList.remove('active'));
+                document.querySelectorAll('.tab-content.active').forEach(content => content.classList.remove('active'));
+                document.querySelectorAll('.footer-tab.active').forEach(tab => tab.classList.remove('active'));
+                
+                // Add active class to clicked tab
+                const tabId = this.getAttribute('data-tab') || this.querySelector('span').textContent.toLowerCase();
+                if (tabId) {
+                    this.classList.add('active');
+                    document.getElementById(tabId).classList.add('active');
+                    
+                    // Activate corresponding footer tab
+                    Array.from(footerTabs).find(tab => 
+                        tab.querySelector('span').textContent.toLowerCase() === tabId
+                    ).classList.add('active');
+                }
+            }
+            
+            tabs.forEach(tab => tab.addEventListener('click', switchTab));
+            footerTabs.forEach(tab => tab.addEventListener('click', switchTab));
+            
+            // Mock Spotify Web Playback SDK initialization
+            window.onSpotifyWebPlaybackSDKReady = () => {
+                const token = '[YOUR_SPOTIFY_ACCESS_TOKEN]';
+                const player = new Spotify.Player({
+                    name: 'YeezyTunes',
+                    getOAuthToken: cb => { cb(token); },
+                    volume: 0.5
+                });
+                
+                // Ready
+                player.addListener('ready', ({ device_id }) => {
+                    console.log('Ready with Device ID', device_id);
+                });
+                
+                // Not Ready
+                player.addListener('not_ready', ({ device_id }) => {
+                    console.log('Device ID has gone offline', device_id);
+                });
+                
+                player.addListener('initialization_error', ({ message }) => {
+                    console.error(message);
+                });
+                
+                player.addListener('authentication_error', ({ message }) => {
+                    console.error(message);
+                });
+                
+                player.addListener('account_error', ({ message }) => {
+                    console.error(message);
+                });
+                
+                // Connect to the player
+                player.connect();
+                
+                // Track playback events
+                player.addListener('player_state_changed', state => {
+                    if (!state) return;
+                    
+                    const {
+                        current_track: currentTrack,
+                        position,
+                        duration
+                    } = state;
+                    
+                    // Update UI with current track info
+                    document.getElementById('current-song').textContent = currentTrack.name;
+                    document.getElementById('current-artist').textContent = currentTrack.artists.map(a => a.name).join(', ');
+                    document.getElementById('current-album-art').src = currentTrack.album.images[0].url;
+                    document.getElementById('current-album-art').alt = `Album artwork for ${currentTrack.name} by ${currentTrack.artists[0].name}`;
+                    
+                    // Update progress bar
+                    const progress = (position / duration) * 100;
+                    document.querySelector('.progress-bar').style.width = `${progress}%`;
+                    
+                    // Update time display
+                    const formatTime = (ms) => {
+                        const minutes = Math.floor(ms / 60000);
+                        const seconds = ((ms % 60000) / 1000).toFixed(0);
+                        return seconds === 60 ? 
+                            `${minutes+1}:00` : 
+                            `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+                    };
+                    
+                    document.getElementById('current-time').textContent = formatTime(position);
+                    document.getElementById('duration').textContent = formatTime(duration);
+                });
+            };
+            
+            // Mock playback controls
+            const playButton = document.querySelector('.play-button');
+            let isPlaying = false;
+            
+            playButton.addEventListener('click', () => {
+                isPlaying = !isPlaying;
+                const playIcon = playButton.querySelector('.icon');
+                playIcon.innerHTML = isPlaying ? 
+                    '<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>' : 
+                    '<path d="M8 5v14l11-7z"/>';
+                
+                // This would be replaced with actual Spotify SDK commands:
+                // player.togglePlay();
+            });
+            
+            // Seek functionality
+            const progressContainer = document.querySelector('.progress-container');
+            progressContainer.addEventListener('click', (e) => {
+                const width = progressContainer.clientWidth;
+                const clickPosition = e.offsetX;
+                const seekPercentage = (clickPosition / width) * 100;
+                
+                document.querySelector('.progress-bar').style.width = `${seekPercentage}%`;
+                
+                // This would be replaced with actual Spotify SDK seek command:
+                // player.seek(Math.floor(parseInt(duration) * (percentage / 100)));
+            });
+        });
+    </script>
+</body>
+</html>
